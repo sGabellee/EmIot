@@ -1,4 +1,8 @@
 #include "inc/dpm_policies.h"
+int n_over = 0;
+int n_under = 0;
+int n_inactive_count = 0;
+psm_time_t sum_abs_err = 0;
 
 int dpm_simulate(psm_t psm, dpm_policy_t sel_policy, dpm_timeout_params
 		tparams, dpm_history_params hparams, char* fwl)
@@ -85,6 +89,18 @@ int dpm_simulate(psm_t psm, dpm_policy_t sel_policy, dpm_timeout_params
             }
             prev_state = curr_state;
         }
+        psm_time_t t_actual = t_curr - t_inactive_start;
+        if (sel_policy == DPM_HISTORY) {
+            psm_time_t Tpred_i = hparams.alpha[0]
+                               + hparams.alpha[1] * history[2]
+                               + hparams.alpha[2] * history[1]
+                               + hparams.alpha[3] * history[0];
+            psm_time_t err = Tpred_i - t_actual;
+            if (err > 0) n_over++;
+            else if (err < 0) n_under++;
+            sum_abs_err += (err >= 0 ? err : -err);
+            n_inactive_count++;
+        }
         // update history based on last inactive time (this can be placed elsewhere depending on your policy)
         dpm_update_history(history, t_curr - t_inactive_start);
 
@@ -128,6 +144,11 @@ int dpm_simulate(psm_t psm, dpm_policy_t sel_policy, dpm_timeout_params
     printf("[sim] Energy for transitions = %.10fJ\n", e_tran_total * PSM_ENERGY_UNIT);
     printf("[sim] Tot. Energy w/o DPM = %.10fJ, Tot. Energy w DPM = %.10fJ\n",
             e_total_no_dpm * PSM_ENERGY_UNIT, e_total * PSM_ENERGY_UNIT);
+    if (sel_policy == DPM_HISTORY && n_inactive_count > 0) {
+        printf("[sim] Over-predictions = %d\n", n_over);
+        printf("[sim] Under-predictions = %d\n", n_under);
+        printf("[sim] MAE = %.6fms\n", sum_abs_err / n_inactive_count);
+    }
 	return 1;
 }
 
@@ -166,9 +187,12 @@ int dpm_decide_state(psm_state_t *next_state, psm_state_t prev_state, psm_time_t
             }
             break;
 
-        case DPM_HISTORY:
+        case DPM_HISTORY:{
             /* Day 3: EDIT */
-            psm_time_t Tpred_i = hparams.alpha[0] + hparams.alpha[1] * history[0] + hparams.alpha[2] * history[1] + hparams.alpha[3] * history[2];
+            psm_time_t Tpred_i =hparams.alpha[0]
+                       + hparams.alpha[1] * history[2]   // K1 * T_inactive[i-1] --> è il + recente
+                       + hparams.alpha[2] * history[1]   // K2 * T_inactive[i-2] 
+                       + hparams.alpha[3] * history[0];  // K3 * T_inactive[i-3] (--> è il più vecchio
             if(Tpred_i > hparams.threshold[1]){     //SLEEP CASE
                 *next_state = PSM_STATE_SLEEP;
             } else if (Tpred_i >= hparams.threshold[0]) {
@@ -176,7 +200,7 @@ int dpm_decide_state(psm_state_t *next_state, psm_state_t prev_state, psm_time_t
             } else {
                 *next_state = PSM_STATE_RUN;
             }
-            
+        }   
             break;
 
         default:
