@@ -31,7 +31,7 @@ def plot_heatmaps_affiancate(df, metriche=("e_dpm", "mae", "n_trans")):
             ax.set_title(wk)
 
         plt.tight_layout()
-        plt.savefig(f"lab1/dpm-simulator/images/heatmap_confronto_{metrica}.png", dpi=150)
+        plt.savefig(f"images/heatmap_confronto_{metrica}.png", dpi=150)
         plt.show()
 
 
@@ -64,11 +64,11 @@ def plot_altre_metriche(df):
         axes[1].bar_label(container, padding=2)
 
     plt.tight_layout()
-    plt.savefig("lab1/dpm-simulator/images/confronto_tempi_e_predizioni.png", dpi=150)
+    plt.savefig("images/confronto_tempi_e_predizioni.png", dpi=150)
     plt.show()
 
 if __name__ == "__main__":
-    path = "lab1/dpm-simulator/results_history.csv"
+    path = "results_history.csv"
     df = csv_to_df(path)
     plot_heatmaps_affiancate(df)
     plot_altre_metriche(df)
