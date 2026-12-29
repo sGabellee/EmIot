@@ -58,9 +58,9 @@ int parse_args(int argc, char *argv[], char *fwl, psm_t *psm, dpm_policy_t
         // set policy to history based and get parameters and thresholds
         if(strcmp(argv[cur], "-h") == 0) {
             *selected_policy = DPM_HISTORY;
-            if(argc > cur + DPM_HIST_WIND_SIZE + 2){
+            if(argc > cur + DPM_HIST_WIND_SIZE + 3){
                 int i;
-                for(i = 0; i < DPM_HIST_WIND_SIZE; i++) {
+                for(i = 0; i < DPM_HIST_WIND_SIZE+1; i++) {
                     hparams->alpha[i] = atof(argv[++cur]);
                 }
                 hparams->threshold[0] = atof(argv[++cur]);
