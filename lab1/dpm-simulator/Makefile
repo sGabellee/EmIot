@@ -17,8 +17,6 @@ HEADERS = $(wildcard $(INCDIR)/*.h)
 $(TARGET): $(OBJECTS) $(TARGET).o
 	$(CC) $(TARGET).o $(OBJECTS) $(CFLAGS) -I$(INCDIR) -o $@
 
-docs: Doxyfile $(HEADERS) $(wildcard src/*.c)
-	doxygen $<
 
 clean:
 	-rm -f src/*.o

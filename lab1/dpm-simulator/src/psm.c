@@ -1,4 +1,4 @@
-#include "inc/psm.h"
+#include "../inc/psm.h"
 
 int psm_read(psm_t *p, char *filename)
 {

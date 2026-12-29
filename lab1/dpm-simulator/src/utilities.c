@@ -1,4 +1,4 @@
-#include "inc/utilities.h"
+#include "../inc/utilities.h"
 
 int parse_args(int argc, char *argv[], char *fwl, psm_t *psm, dpm_policy_t
         *selected_policy, dpm_timeout_params *tparams, dpm_history_params

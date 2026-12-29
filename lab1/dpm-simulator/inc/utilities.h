@@ -8,8 +8,8 @@
 
 #include <stdlib.h>
 #include <string.h>
-#include "inc/dpm_policies.h"
-#include "inc/psm.h"
+#include "dpm_policies.h"
+#include "psm.h"
 
 /**
  * @brief Parse command line inputs and fill data structures accordingly

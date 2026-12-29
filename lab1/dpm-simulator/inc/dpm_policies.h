@@ -6,7 +6,7 @@
 #ifndef _INCLUDE_DPM_POLICIES_H
 #define _INCLUDE_DPM_POLICIES_H
 
-#include "inc/psm.h"
+#include "psm.h"
 
 /**
  * @defgroup dpm_params Parameters of DPM policies
