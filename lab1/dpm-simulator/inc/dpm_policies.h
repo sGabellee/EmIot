@@ -36,6 +36,7 @@
 #define DPM_HISTORY 1
 /** @} */
 #define DPM_TIMEOUT_EXTRA 2 
+#define DPM_HISTORY_ACTIVE 3
 
 /** Type alias for DPM policy IDs */
 typedef int dpm_policy_t;
@@ -58,6 +59,7 @@ typedef struct {
     /* Day3: you can add/change stuff here */ 
     double alpha[DPM_HIST_WIND_SIZE+1]; /**< regression model coefficients */
     psm_time_t threshold[DPM_N_THRESHOLDS]; /**< thresholds on the predicted time that trigger a state transition */
+    psm_state_t short_state;
 } dpm_history_params;
 
 /**

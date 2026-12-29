@@ -102,8 +102,11 @@ int dpm_simulate(psm_t psm, dpm_policy_t sel_policy, dpm_timeout_params
             sum_abs_err += (err >= 0 ? err : -err);
             n_inactive_count++;
         }
+        
         // update history based on last inactive time (this can be placed elsewhere depending on your policy)
-        dpm_update_history(history, t_curr - t_inactive_start);
+        if (sel_policy == DPM_HISTORY) {
+            dpm_update_history(history, t_curr - t_inactive_start);
+        }
 
         // 2. Active phase
         curr_state = PSM_STATE_RUN;
@@ -122,11 +125,18 @@ int dpm_simulate(psm_t psm, dpm_policy_t sel_policy, dpm_timeout_params
             prev_state = PSM_STATE_RUN;
         }
         // do the queued work (there could be more than one item queued due to accumulated delays)
-        while(next_work_item < num_work_items && t_curr >= work_queue[next_work_item].arrival) {
+        psm_time_t last_active_dur = 0;
+        int ran_any = 0;
+        while (next_work_item < num_work_items && t_curr >= work_queue[next_work_item].arrival) {
+            last_active_dur = work_queue[next_work_item].duration;
+            ran_any = 1;
             t_curr += work_queue[next_work_item].duration;
             t_state[curr_state] += work_queue[next_work_item].duration;
             e_total += psm_state_energy(psm, curr_state, work_queue[next_work_item].duration);
             next_work_item++;
+        }
+        if (sel_policy == DPM_HISTORY_ACTIVE && ran_any) {
+            dpm_update_history(history, last_active_dur);
         }
     }
     free(work_queue);
@@ -203,7 +213,17 @@ int dpm_decide_state(psm_state_t *next_state, psm_state_t prev_state, psm_time_t
             }
         }   
             break;
-
+        
+        case DPM_HISTORY_ACTIVE: {
+            psm_time_t t_active_prev = history[DPM_HIST_WIND_SIZE - 1];
+            if (t_active_prev > hparams.threshold[0]) {
+                *next_state = PSM_STATE_SLEEP;
+            } else {
+                *next_state = hparams.short_state; // PSM_STATE_IDLE oppure PSM_STATE_RUN
+            }
+            break;
+        }
+        
         default:
             printf("[error] unsupported policy\n");
             return 0;
@@ -217,6 +237,10 @@ void dpm_init_history(psm_time_t *h)
 	for (int i=0; i<DPM_HIST_WIND_SIZE; i++) {
 		h[i] = 0;
 	}
+    n_over = 0;
+    n_under = 0;
+    n_inactive_count = 0;
+    sum_abs_err = 0;
 }
 
 /* update inactive time history */

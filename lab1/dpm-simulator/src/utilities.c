@@ -83,6 +83,24 @@ int parse_args(int argc, char *argv[], char *fwl, psm_t *psm, dpm_policy_t
             }
             else return	0;
         }
+
+        else if (strcmp(argv[cur], "-ha") == 0) {
+            *selected_policy = DPM_HISTORY_ACTIVE;
+            if (argc > cur + 2) {
+                hparams->threshold[0] = atof(argv[++cur]); 
+                cur++;
+                if (strcmp(argv[cur], "idle") == 0) {
+                    hparams->short_state = PSM_STATE_IDLE;
+                } else if (strcmp(argv[cur], "run") == 0) {
+                    hparams->short_state = PSM_STATE_RUN;
+                } else {
+                    return 0;
+                }
+            } else {
+                return 0;
+            }
+        }
+
         cur ++;
     }
     return 1;
@@ -99,5 +117,6 @@ void print_command_line(){
 	printf("\t   <Threshold1-2> predicted time thresholds\n");
 	printf("\t-psm <psm filename>: the power state machine file\n");
 	printf("\t-wl <wl filename>: the workload file\n");
+    printf("\t-ha <thr_active> <idle|run>: active-duration history policy\n");
 	printf("******************************************************************************\n\n");
 }
